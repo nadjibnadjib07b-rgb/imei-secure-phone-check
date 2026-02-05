@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IMEI - Secure Phone Check</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="lang-menu">
+  <button class="lang-btn" onclick="toggleLang()">🌍</button>
+  <div class="lang-list" id="langList">
+    <button onclick="selectLang('en')">EN</button>
+    <button onclick="selectLang('fr')">FR</button>
+    <button onclick="selectLang('ar')">AR</button>
+    <button onclick="selectLang('ru')">RU</button>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="content">
+
+    <h1 id="title1">CHECK IMEI NUMBER</h1>
+    <h2 id="title2">YOUR PHONE, BETTER</h2>
+    <p id="desc">Check your phone status instantly and securely worldwide.</p>
+
+    <div class="form-box">
+      <input id="imeiInput" type="text" placeholder="Enter IMEI">
+      <button class="main-btn" onclick="checkIMEI()" id="checkBtn">CHECK</button>
+    </div>
+
+    <div id="resultBox" class="result-box"></div>
+
+    <p class="report-info" id="reportInfo">
+      Lost your phone? Report it here to help others avoid stolen devices.
+    </p>
+
+    <a href="report.html" class="report-btn" id="reportLink">🚨 Report stolen phone</a>
+    <a href="delete.html" class="back-btn" id="deleteLink">🗑️ Delete my report</a>
+
+    <p class="legal" id="legal">
+      The platform is not legally responsible for reports.  
+      Only the phone owner can modify or remove a report.
+    </p>
+
+  </div>
+</header>
+
+<script src="lang.js"></script>
+
+<script>
+const API_URL = "https://imei-backend-7ihy.onrender.com";
+
+async function checkIMEI() {
+  const imei = document.getElementById("imeiInput").value.trim();
+  const resultBox = document.getElementById("resultBox");
+  const btn = document.getElementById("checkBtn");
+
+  resultBox.className = "result-box";
+
+  if (!imei) {
+    resultBox.className = "result-box error";
+    resultBox.innerHTML = "❌ Please enter IMEI";
+    return;
+  }
+
+  btn.disabled = true;
+  resultBox.innerHTML = "⏳ Checking IMEI...";
+
+  try {
+    const res = await fetch(API_URL + "/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imei })
+    });
+
+    const data = await res.json();
+
+    if (data.status === "stolen") {
+      resultBox.className = "result-box stolen";
+      resultBox.innerHTML = "⚠️ This phone is reported as stolen<br><b>Owner contact:</b> " + data.ownerContact;
+    } else if (data.status === "clean") {
+      resultBox.className = "result-box clean";
+      resultBox.innerHTML = "✅ This phone is clean";
+    } else {
+      resultBox.className = "result-box error";
+      resultBox.innerHTML = "❌ " + data.message;
+    }
+
+  } catch {
+    resultBox.className = "result-box error";
+    resultBox.innerHTML = "❌ Server not responding.";
+  }
+
+  btn.disabled = false;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Report Stolen Phone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="content">
+
+    <h1 id="title1">REPORT STOLEN PHONE</h1>
+    <p id="desc">Declare your stolen phone securely and privately.</p>
+
+    <div class="form-box vertical">
+      <input id="imeiInput" type="text" placeholder="Enter IMEI">
+      <input id="contactInput" type="text" placeholder="Your Email or Phone Number">
+      <button class="main-btn" id="submitBtn">SUBMIT</button>
+    </div>
+
+    <div class="success-msg" id="successMsg" style="display:none;"></div>
+
+    <a href="index.html" class="back-btn" id="backLink">Back to Home</a>
+
+  </div>
+</header>
+
+<script>
+const API_URL = "https://imei-backend-7ihy.onrender.com";
+
+const btn = document.getElementById("submitBtn");
+const msg = document.getElementById("successMsg");
+
+btn.onclick = async () => {
+  const imei = document.getElementById("imeiInput").value.trim();
+  const contact = document.getElementById("contactInput").value.trim();
+
+  msg.style.display = "block";
+  msg.innerHTML = "⏳ Sending report...";
+  btn.disabled = true;
+
+  if (!/^\d{15}$/.test(imei)) {
+    msg.innerHTML = "❌ Invalid IMEI";
+    btn.disabled = false;
+    return;
+  }
+
+  if (!contact) {
+    msg.innerHTML = "❌ Enter contact";
+    btn.disabled = false;
+    return;
+  }
+
+  try {
+    const res = await fetch(API_URL + "/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imei, contact })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      msg.innerHTML = "✅ Report saved.<br>Delete code: <b>" + data.token + "</b><br>" + (data.message || "");
+    } else {
+      msg.innerHTML = "❌ " + data.message;
+    }
+
+  } catch {
+    msg.innerHTML = "❌ Server error";
+  }
+
+  btn.disabled = false;
+};
+</script>
+
+</body>
+</html>

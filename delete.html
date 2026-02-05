@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Delete Report</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="content">
+
+    <h1 id="title1">DELETE REPORT</h1>
+    <p id="desc">Enter your IMEI and delete code.</p>
+
+    <div class="form-box vertical">
+      <input id="imeiInput" type="text" placeholder="Enter IMEI">
+      <input id="tokenInput" type="text" placeholder="Enter delete code">
+      <button class="main-btn" onclick="deleteReport()">DELETE</button>
+    </div>
+
+    <div class="success-msg" id="msg" style="display:none;"></div>
+
+    <a href="index.html" class="back-btn">Back to Home</a>
+
+  </div>
+</header>
+
+<script>
+const API_URL = "https://imei-backend-7ihy.onrender.com";
+
+
+async function deleteReport() {
+  const imei = document.getElementById("imeiInput").value.trim();
+  const token = document.getElementById("tokenInput").value.trim();
+  const msg = document.getElementById("msg");
+
+  msg.style.display = "block";
+  msg.innerHTML = "⏳ Deleting...";
+
+  try {
+    const res = await fetch(API_URL + "/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imei, token })
+    });
+
+    const data = await res.json();
+    msg.innerHTML = data.success ? "✅ Deleted" : "❌ " + data.message;
+
+  } catch {
+    msg.innerHTML = "❌ Server error";
+  }
+}
+</script>
+
+</body>
+</html>
